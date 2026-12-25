@@ -2,8 +2,8 @@ from types import SimpleNamespace
 
 import psutil
 
-from fmm import processes
-from fmm.processes import ProcessSampler
+from fmm_cli import processes
+from fmm_cli.processes import ProcessSampler
 
 
 def fake_process(

@@ -1,7 +1,7 @@
 import pytest
 
-from fmm import main
-from fmm.launch_options import LaunchOptions
+from fmm_cli import main
+from fmm_cli.launch_options import LaunchOptions
 
 
 def test_launch_options_cover_every_cli_scan_setting():

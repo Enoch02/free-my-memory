@@ -141,7 +141,7 @@ class MainWindow(QWidget):
         self.log_view.clear()
         self.start_button.setEnabled(False)
         self.stop_button.setEnabled(True)
-        self.process.start(sys.executable, ["-m", "fmm", *cli_args])
+        self.process.start(sys.executable, ["-m", "fmm_cli", *cli_args])
 
     def stop_script(self):
         self._user_stopped = True

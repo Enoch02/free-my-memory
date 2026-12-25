@@ -37,7 +37,7 @@ fmm
 You can also run it as a module:
 
 ```sh
-python3 -m fmm
+python3 -m fmm_cli
 ```
 
 Stop idle daemons only when memory is low:

@@ -7,7 +7,7 @@ pytest.importorskip("PyQt6")
 
 from PyQt6.QtWidgets import QApplication
 
-from fmm.gui import MainWindow
+from fmm_cli.gui import MainWindow
 
 
 @pytest.fixture(scope="module")

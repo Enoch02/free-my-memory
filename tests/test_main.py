@@ -2,8 +2,8 @@ import argparse
 
 import pytest
 
-from fmm import main
-from fmm.policy import IdleTracker, PolicyConfig, ProcessSnapshot
+from fmm_cli import main
+from fmm_cli.policy import IdleTracker, PolicyConfig, ProcessSnapshot
 
 GRADLE = (
     "/opt/android-studio/jbr/bin/java",

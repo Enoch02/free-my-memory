@@ -1,4 +1,4 @@
-from fmm.policy import (
+from fmm_cli.policy import (
     IdleTracker,
     PolicyConfig,
     ProcessSnapshot,
