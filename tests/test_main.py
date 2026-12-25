@@ -128,6 +128,25 @@ def test_parser_builds_config_and_rejects_bad_values():
         main.validate_args(parser, bad_threshold)
 
 
+def test_parser_includes_gui_flag():
+    parser = main.build_parser()
+    parsed = parser.parse_args(["--gui"])
+    assert parsed.gui is True
+
+
+def test_main_gui_flag_launches_gui_and_exits(monkeypatch):
+    launched = []
+    monkeypatch.setattr(
+        main, "launch_gui", lambda: launched.append(True) or 0
+    )
+
+    with pytest.raises(SystemExit) as error:
+        main.main(["--gui"])
+
+    assert error.value.code == 0
+    assert launched == [True]
+
+
 def test_run_loop_once_does_not_sleep():
     process = gradle_snapshot()
     waited = []

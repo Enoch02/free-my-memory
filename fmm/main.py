@@ -1,5 +1,6 @@
 import argparse
 import logging
+import sys
 import time
 
 from .policy import IdleTracker, PolicyConfig, ProcessSnapshot, choose_victims
@@ -77,6 +78,13 @@ def build_parser() -> argparse.ArgumentParser:
         "-v",
         action="store_true",
         help="Enable debug logging",
+    )
+
+    parser.add_argument(
+        "--gui",
+        "-g",
+        action="store_true",
+        help="Launch the PyQt6 GUI (requires PyQt6)",
     )
 
     return parser
@@ -184,9 +192,24 @@ def run_loop(
             sleep(args.delay)
 
 
+def launch_gui() -> int:
+    try:
+        from .gui import run_gui
+    except ImportError as error:
+        print(
+            f"Unable to launch GUI: {error}. Install PyQt6 to use --gui.",
+            file=sys.stderr,
+        )
+        return 1
+    return run_gui()
+
+
 def main(argv: list[str] | None = None) -> None:
     parser = build_parser()
     args = parser.parse_args(argv)
+
+    if args.gui:
+        raise SystemExit(launch_gui())
 
     validate_args(parser, args)
     logging.basicConfig(

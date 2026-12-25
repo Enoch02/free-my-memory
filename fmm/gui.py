@@ -119,7 +119,11 @@ class MainWindow(QWidget):
         send_notification("free-my-memory", "Timer complete, script stopped!")
 
 
-if __name__ == "__main__":
-    app = QApplication(sys.argv)
+def run_gui() -> int:
+    app = QApplication([sys.argv[0]])
     window = MainWindow()
-    sys.exit(app.exec())
+    return app.exec()
+
+
+if __name__ == "__main__":
+    sys.exit(run_gui())
