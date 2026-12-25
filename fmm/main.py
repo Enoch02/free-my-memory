@@ -76,3 +76,6 @@ def run():
         except KeyboardInterrupt:
             print("\nProgram has ended")
             sys.exit()
+
+if __name__ == "__main__":
+    run()
