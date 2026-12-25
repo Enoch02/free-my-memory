@@ -126,6 +126,11 @@ def scan_once(
     killer=terminate_process_tree,
 ) -> list[ProcessSnapshot]:
     snapshots = sampler.snapshot(now=now)
+    logger.debug(
+        "Scanned %d processes; available memory %.1f%%",
+        len(snapshots),
+        available_percent,
+    )
     tracker.update(snapshots, now=now, busy_cpu_percent=config.busy_cpu_percent)
     victims = choose_victims(snapshots, tracker, config, now, available_percent)
 
