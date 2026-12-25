@@ -1,16 +1,43 @@
 [build-system]
-requires = ["setuptools>=65.5.0", "wheel"]
+requires = ["setuptools>=77.0.0", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "free-my-memory"
-version = "0.0.1"
-description = "A CLI application removes Java processes created by Android Studio after it's 'idle'"
+version = "0.1.0"
+description = "Stop idle Gradle and Kotlin daemons to save memory while using Android Studio"
 readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE"]
 authors = [{ name = "Enoch Adesanya", email = "adesanyaenoch@proton.me" }]
+keywords = ["android-studio", "gradle", "kotlin", "memory", "daemon"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: Console",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: System :: Systems Administration",
+]
 dependencies = [
     "psutil >= 6.0.0",
 ]
 
+[project.optional-dependencies]
+gui = ["PyQt6"]
+
 [project.scripts]
 fmm = "fmm_cli.main:run"
+
+[project.urls]
+Homepage = "https://github.com/Enoch02/free-my-memory"
+Repository = "https://github.com/Enoch02/free-my-memory"
+Issues = "https://github.com/Enoch02/free-my-memory/issues"
+
+[tool.setuptools.packages.find]
+include = ["fmm_cli*"]

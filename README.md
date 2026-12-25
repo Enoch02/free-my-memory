@@ -14,16 +14,22 @@ Free My Memory stops idle Gradle and Kotlin daemons to save memory while you use
 
 ## Install
 
-Install the package and its dependency:
+Install the package:
 
 ```sh
-pip install -e .
+pip install free-my-memory
 ```
 
-For the GUI, also install PyQt6:
+For the GUI, install the optional extra:
 
 ```sh
-pip install PyQt6
+pip install "free-my-memory[gui]"
+```
+
+For development, install in editable mode:
+
+```sh
+pip install -e ".[gui]"
 ```
 
 ## CLI usage
