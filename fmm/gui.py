@@ -1,4 +1,7 @@
-import sys, os
+import shutil
+import subprocess
+import sys
+
 from PyQt6.QtCore import Qt, QProcess, QTimer
 from PyQt6.QtGui import QIntValidator
 from PyQt6.QtWidgets import (
@@ -9,7 +12,21 @@ from PyQt6.QtWidgets import (
     QPushButton,
     QHBoxLayout,
 )
-import subprocess
+
+
+def send_notification(title: str, message: str) -> None:
+    if sys.platform == "darwin":
+        script = f'display notification "{message}" with title "{title}"'
+        command = ["osascript", "-e", script]
+    elif shutil.which("notify-send"):
+        command = ["notify-send", title, message]
+    else:
+        return
+
+    try:
+        subprocess.run(command, check=False)
+    except OSError:
+        pass
 
 
 class MainWindow(QWidget):
@@ -23,18 +40,21 @@ class MainWindow(QWidget):
         self.process.readyReadStandardError.connect(self.handle_error)
 
         self.timer = QTimer()
+        self.timer.setSingleShot(True)
         self.timer.timeout.connect(self.timer_complete)
 
         main_form = QFormLayout()
 
         delay_line_edit = QLineEdit()
-        int_validator = QIntValidator()
-        int_validator.setRange(0, 60)
-        delay_line_edit.setText("0")
-        delay_line_edit.setValidator(int_validator)
+        delay_validator = QIntValidator()
+        delay_validator.setRange(1, 60)
+        delay_line_edit.setText("5")
+        delay_line_edit.setValidator(delay_validator)
 
         timeout_line_edit = QLineEdit()
-        timeout_line_edit.setValidator(QIntValidator())
+        timeout_validator = QIntValidator()
+        timeout_validator.setRange(1, 1440)
+        timeout_line_edit.setValidator(timeout_validator)
         timeout_line_edit.setText("60")
 
         buttons_row = QHBoxLayout()
@@ -51,47 +71,52 @@ class MainWindow(QWidget):
         buttons_row.addWidget(self.stop_button)
 
         main_form.setLabelAlignment(Qt.AlignmentFlag.AlignLeft)
-        main_form.addRow("Delay (in seconds [0 - 60])", delay_line_edit)
-        main_form.addRow("Timeout (in minutes)", timeout_line_edit)
+        main_form.addRow("Delay (in seconds [1 - 60])", delay_line_edit)
+        main_form.addRow("Timeout (in minutes [1 - 1440])", timeout_line_edit)
         main_form.addRow(buttons_row)
 
         self.setLayout(main_form)
         self.show()
 
     def run_script(self, delay: str, timeout: str):
-        self.start_button.setEnabled(False)
-        self.stop_button.setEnabled(True)
         try:
             delay_int = int(delay)
-            timeout_int = int(timeout) * 60000
+            timeout_minutes = int(timeout)
+            if not 1 <= delay_int <= 60:
+                raise ValueError("Delay must be between 1 and 60 seconds")
+            if timeout_minutes < 1:
+                raise ValueError("Timeout must be at least 1 minute")
+        except ValueError as error:
+            print(error)
+            return
 
-            self.process.start("python3", ["main.py", f"-d {delay_int}"])
-            self.timer.start(timeout_int)
-
-        except ValueError as e:
-            print(e)
+        self.start_button.setEnabled(False)
+        self.stop_button.setEnabled(True)
+        self.process.start(
+            sys.executable, ["-m", "fmm", "--delay", str(delay_int)]
+        )
+        self.timer.start(timeout_minutes * 60_000)
 
     def stop_script(self):
+        self.timer.stop()
         self.start_button.setEnabled(True)
         self.stop_button.setEnabled(False)
-        self.process.kill()
+        if self.process.state() != QProcess.ProcessState.NotRunning:
+            self.process.kill()
 
     def handle_output(self):
         data = self.process.readAllStandardOutput()
-        output_text = bytes(data).decode("utf-8")
+        output_text = bytes(data).decode("utf-8", errors="replace")
         print(output_text, end="")
 
     def handle_error(self):
         data = self.process.readAllStandardError()
-        output_text = bytes(data).decode("utf-8")
+        output_text = bytes(data).decode("utf-8", errors="replace")
         print(output_text, end="")
 
     def timer_complete(self):
         self.stop_script()
-        script = """
-            display notification "Timer complete, Script stopped!" with title "free-my-memory"
-        """
-        subprocess.run(["osascript", "-e", script])
+        send_notification("free-my-memory", "Timer complete, script stopped!")
 
 
 if __name__ == "__main__":
